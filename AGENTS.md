@@ -24,3 +24,7 @@ When contributing to or modifying this codebase, the following practices are **m
 
 ## 4. Timing and Hardware Verification Considerations
 - Avoid I/O (such as `LogMsg`, `DbgPrint`, or filesystem writes) between time-sensitive MMIO register operations, as disk I/O on the Xbox FATX filesystem can take several milliseconds and introduce race conditions (e.g. Setting alarms in the past).
+
+## 5. nxdk `libm` / `<cmath>` Limitations
+- nxdk's `libm` is very minimal and many `<cmath>` functions (e.g. `std::exp2`, `std::log2`, `std::pow`) assert/hang at runtime rather than being implemented.
+- Do not compute floating-point reference values at runtime using `<cmath>`; precompute exact IEEE-754 bit patterns offline and store them in `constexpr` tables instead.

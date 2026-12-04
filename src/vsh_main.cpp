@@ -15,9 +15,13 @@
 #include "vsh_tests/test_vsh_rounding_add.h"
 #include "vsh_tests/test_vsh_rounding_dot.h"
 #include "vsh_tests/test_vsh_rounding_dst.h"
+#include "vsh_tests/test_vsh_rounding_expp.h"
+#include "vsh_tests/test_vsh_rounding_lit.h"
+#include "vsh_tests/test_vsh_rounding_logp.h"
 #include "vsh_tests/test_vsh_rounding_mad.h"
 #include "vsh_tests/test_vsh_rounding_mul.h"
 #include "vsh_tests/test_vsh_rounding_rcp.h"
+#include "vsh_tests/test_vsh_rounding_rsq.h"
 #include "vsh_tests/test_vsh_rugby_projection.h"
 
 static const char* kDefaultLogPath =
@@ -37,6 +41,10 @@ static constexpr TestCase kTests[] = {
     TestCase::From<TestVshRoundingDotAccumulation>(),
     TestCase::From<TestVshRoundingRcp>(),
     TestCase::From<TestVshRoundingRcc>(),
+    TestCase::From<TestVshRoundingRsq>(),
+    TestCase::From<TestVshRoundingExpp>(),
+    TestCase::From<TestVshRoundingLogp>(),
+    TestCase::From<TestVshRoundingLit>(),
     TestCase::From<TestVshRugbyProjection>(),
     TestCase::From<TestVshExceptionalMov>(),
     TestCase::From<TestVshExceptionalMul>(),

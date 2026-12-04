@@ -335,12 +335,20 @@ create_test_xiso(
         vsh_tests/test_vsh_rounding_dot.h
         vsh_tests/test_vsh_rounding_dst.cpp
         vsh_tests/test_vsh_rounding_dst.h
+        vsh_tests/test_vsh_rounding_expp.cpp
+        vsh_tests/test_vsh_rounding_expp.h
+        vsh_tests/test_vsh_rounding_lit.cpp
+        vsh_tests/test_vsh_rounding_lit.h
+        vsh_tests/test_vsh_rounding_logp.cpp
+        vsh_tests/test_vsh_rounding_logp.h
         vsh_tests/test_vsh_rounding_mad.cpp
         vsh_tests/test_vsh_rounding_mad.h
         vsh_tests/test_vsh_rounding_mul.cpp
         vsh_tests/test_vsh_rounding_mul.h
         vsh_tests/test_vsh_rounding_rcp.cpp
         vsh_tests/test_vsh_rounding_rcp.h
+        vsh_tests/test_vsh_rounding_rsq.cpp
+        vsh_tests/test_vsh_rounding_rsq.h
         vsh_tests/test_vsh_rugby_projection.cpp
         vsh_tests/test_vsh_rugby_projection.h
         vsh_tests/vsh_exceptional_common.cpp
