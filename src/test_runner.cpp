@@ -35,15 +35,17 @@ static inline std::string ToLower(std::string str) {
   return str;
 }
 
-TestRunner::TestRunner(const std::string& suite_name,
-                       const std::string& default_log_path,
+TestRunner::TestRunner(std::string  suite_name,
+                       std::string  default_log_path,
                        const TestCase* tests, size_t num_tests,
                        PostInitCallback post_init)
-    : suite_name_(suite_name),
-      log_path_(default_log_path),
+    : suite_name_(std::move(suite_name)),
+      log_path_(std::move(default_log_path)),
       tests_(tests),
       num_tests_(num_tests),
-      post_init_(std::move(post_init)) {}
+      post_init_(std::move(post_init)) {
+  PBKitPlusPlus::Pushbuffer::Initialize();
+}
 
 void TestRunner::LoadConfiguration() {
   debugPrint("Mounting Drive C: to check for configuration...\n");
