@@ -17,7 +17,7 @@ class TestRunner {
   //! been initialized and immediately before the test suite starts.
   using PostInitCallback = std::function<void()>;
 
-  TestRunner(const std::string& suite_name, const std::string& default_log_path,
+  TestRunner(std::string  suite_name, std::string  default_log_path,
              const TestCase* tests, size_t num_tests,
              PostInitCallback post_init = nullptr);
 

@@ -339,6 +339,8 @@ create_test_xiso(
         vsh_tests/test_vsh_rounding_mad.h
         vsh_tests/test_vsh_rounding_mul.cpp
         vsh_tests/test_vsh_rounding_mul.h
+        vsh_tests/test_vsh_rounding_rcp.cpp
+        vsh_tests/test_vsh_rounding_rcp.h
         vsh_tests/test_vsh_rugby_projection.cpp
         vsh_tests/test_vsh_rugby_projection.h
         vsh_tests/vsh_exceptional_common.cpp
