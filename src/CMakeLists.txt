@@ -361,6 +361,16 @@ create_test_xiso(
         vsh_tests/test_vsh_exceptional_paths.h
 )
 
+# pgraph_ctx_switch_test
+create_test_xiso(
+        pgraph_ctx_switch_test
+        "NV2A PGRAPH context switch test"
+        pgraph_ctx_switch_main.cpp
+        test_suite.h
+        pgraph_ctx_switch_tests/test_pgraph_ctx_vsh_constants.cpp
+        pgraph_ctx_switch_tests/test_pgraph_ctx_vsh_constants.h
+)
+
 # xemu_guest_info
 create_test_xiso(
         xemu_guest_info_test
