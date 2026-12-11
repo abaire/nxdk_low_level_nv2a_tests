@@ -4,6 +4,7 @@
 
 #include "pfifo_tests/test_pfifo_cache1_depth.h"
 #include "pfifo_tests/test_pfifo_kick_latency.h"
+#include "pfifo_tests/test_pfifo_pusher_errors.h"
 #include "test_runner.h"
 #include "test_suite.h"
 
@@ -13,6 +14,13 @@ static const char* kDefaultLogPath =
 static constexpr TestCase kTests[] = {
     TestCase::From<TestPfifoCache1Depth>(),
     TestCase::From<TestPfifoKickLatency>(),
+    TestCase::From<TestPfifoPusherReservedCommand>(),
+    TestCase::From<TestPfifoPusherReturnWithoutCall>(),
+    TestCase::From<TestPfifoPusherNestedCall>(),
+    TestCase::From<TestPfifoPusherShadowRegisters>(),
+    // Last: an emulator that does not let the guest clear a DMA fault keeps
+    // PFIFO wedged afterwards.
+    TestCase::From<TestPfifoPusherDmaLimit>(),
 };
 
 int main() {

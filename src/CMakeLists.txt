@@ -259,6 +259,8 @@ create_test_xiso(
         pfifo_tests/test_pfifo_cache1_depth.h
         pfifo_tests/test_pfifo_kick_latency.cpp
         pfifo_tests/test_pfifo_kick_latency.h
+        pfifo_tests/test_pfifo_pusher_errors.cpp
+        pfifo_tests/test_pfifo_pusher_errors.h
 )
 
 # pfifo_cache1_test
