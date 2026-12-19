@@ -50,4 +50,23 @@ struct TestPfifoPusherCallWhileActive {
   static bool Test();
 };
 
+//! The width of NV_PFIFO_CACHE1_DMA_SUBROUTINE's return offset.
+//!
+//! This is a measurement: xemu masks the return offset with 0x1FFFFFFC,
+//! XODK documents 0x0FFFFFFC. A CALL latches GET + 4, which always lies in
+//! RAM, so the width is read back from register writes instead: with the
+//! pusher disabled, all ones (active bit clear) and single high bits are
+//! written and read back, then the register is restored.
+//!
+//! Validates that:
+//! 1. The active bit (bit 0) is not set by these writes.
+//! 2. PFIFO drains normally afterwards.
+struct TestPfifoPusherSubroutineOffsetMask {
+  static constexpr const char* Name() {
+    return "PFIFO Pusher Subroutine Offset Mask";
+  }
+  static constexpr const char* Source() { return __FILE__; }
+  static bool Test();
+};
+
 #endif  // NXDK_LOW_LEVEL_NV2A_TESTS_INVESTIGATORY_TESTS_TEST_PFIFO_PUSHER_SUBROUTINES_H

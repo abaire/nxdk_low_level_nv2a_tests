@@ -1,5 +1,7 @@
 #include "test_pfifo_pusher_subroutines.h"
 
+#include <iterator>
+
 #include "pfifo_tests/pfifo_pusher_test_common.h"
 #include "test_log.h"
 
@@ -77,4 +79,48 @@ bool TestPfifoPusherCallWhileActive::Test() {
       r.raised, r.drained, ErrorCode(r), GetWord(r), r.subroutine,
       r.base + 5 * 4, r.base + 6 * 4);
   return CheckRecovered("CALL while active", r) && ok;
+}
+
+bool TestPfifoPusherSubroutineOffsetMask::Test() {
+  static constexpr uint32_t kXemuMask = 0x1FFFFFFC;
+  static constexpr uint32_t kXodkMask = 0x0FFFFFFC;
+  static constexpr uint32_t kPatterns[] = {0xFFFFFFFE, 0x10000000, 0x20000000,
+                                           0x40000000, 0x80000000, 0x0FFFFFFC};
+
+  if (!PreparePfifoIdle()) {
+    TEST_FAIL("PFIFO did not idle; nothing was written.");
+    return false;
+  }
+
+  uint32_t readback[std::size(kPatterns)];
+  VIDEOREG(NV_PFIFO_CACHE1_DMA_PUSH) = NV_PFIFO_CACHE1_DMA_PUSH_ACCESS_DISABLE;
+  const uint32_t saved = VIDEOREG(NV_PFIFO_CACHE1_DMA_SUBROUTINE);
+  for (uint32_t i = 0; i < std::size(kPatterns); ++i) {
+    VIDEOREG(NV_PFIFO_CACHE1_DMA_SUBROUTINE) = kPatterns[i];
+    readback[i] = VIDEOREG(NV_PFIFO_CACHE1_DMA_SUBROUTINE);
+  }
+  VIDEOREG(NV_PFIFO_CACHE1_DMA_SUBROUTINE) = saved;
+  VIDEOREG(NV_PFIFO_CACHE1_DMA_PUSH) = NV_PFIFO_CACHE1_DMA_PUSH_ACCESS_ENABLE;
+
+  bool ok = true;
+  for (uint32_t i = 0; i < std::size(kPatterns); ++i) {
+    const uint32_t p = kPatterns[i];
+    TEST_INFO_EX(TestFields("written", Hex32(p), "read", Hex32(readback[i]),
+                            "xemu_predicts", Hex32(p & kXemuMask),
+                            "xodk_predicts", Hex32(p & kXodkMask)),
+                 "DMA_SUBROUTINE: wrote %08X, read %08X (0x1FFFFFFC predicts "
+                 "%08X, 0x0FFFFFFC predicts %08X).",
+                 p, readback[i], p & kXemuMask, p & kXodkMask);
+    if (readback[i] & 1) {
+      TEST_FAIL("DMA_SUBROUTINE: writing %08X set the active bit (%08X).", p,
+                readback[i]);
+      ok = false;
+    }
+  }
+
+  if (!WaitForPfifoDrained(1000)) {
+    TEST_FAIL("PFIFO did not drain after the register writes.");
+    ok = false;
+  }
+  return ok;
 }
