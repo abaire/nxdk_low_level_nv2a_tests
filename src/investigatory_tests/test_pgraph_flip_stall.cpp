@@ -20,8 +20,8 @@ constexpr DWORD kReleaseWaitMs = 10;
 constexpr DWORD kIdleTimeoutMs = 1000;
 constexpr uint32_t kNeverSeen = 0xFFFFFFFF;
 
-//! NV_PGRAPH_SURFACE's flip counters as READ, WRITE, MODULO: xemu places
-//! them at bits 26:24, 22:20 and 30:28, Xermu at 2:0, 6:4 and 10:8.
+//! NV_PGRAPH_SURFACE's flip counters as READ, WRITE, MODULO: hardware and xemu
+//! place them at bits 26:24, 22:20 and 30:28, Xermu at 2:0, 6:4 and 10:8.
 uint32_t XemuCounters(uint32_t s) {
   return ((s >> 24) & 7) << 8 | ((s >> 20) & 7) << 4 | ((s >> 28) & 7);
 }

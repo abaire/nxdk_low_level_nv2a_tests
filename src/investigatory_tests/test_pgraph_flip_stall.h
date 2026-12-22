@@ -17,6 +17,12 @@
 //! (WRITE_3D + 1) % MODULO == READ_3D (only the case with two increments
 //! holds; XODK rule 17 tells of the GPU drawing into the buffer on screen).
 //!
+//! Measured on hardware: only the case with no increment holds, i.e. the stall
+//! holds while READ_3D == WRITE_3D, and one READ_3D trigger releases it. PGRAPH
+//! is busy meanwhile, but CACHE1 is empty: PGRAPH has already taken the marker
+//! method, so CACHE1 does not show the stall. NV_PGRAPH_SURFACE holds READ_3D
+//! at bits 26:24, WRITE_3D at 22:20 and MODULO_3D at 30:28.
+//!
 //! Validates that:
 //! 1. READ_3D triggers step NV_PGRAPH_SURFACE through MODULO values, and a
 //!    direct write to it sticks. Otherwise no FLIP_STALL is sent.
