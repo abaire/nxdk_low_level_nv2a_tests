@@ -5,11 +5,12 @@
 //!
 //! This is a measurement. Each case sets the flip counters with SET_FLIP_READ
 //! 0, SET_FLIP_WRITE 0 and SET_FLIP_MODULO 3, sends FLIP_INCREMENT_WRITE 0, 1
-//! or 2 times, then FLIP_STALL and SET_COLOR_CLEAR_VALUE with a marker. After
-//! 50 ms it records whether the stall held: CACHE1 still holding the marker
-//! method and NV_PGRAPH_COLORCLEARVALUE not yet showing the marker. It then
-//! releases the stall with NV_PGRAPH_INCREMENT READ_3D triggers, as pbkit does
-//! at vertical blank, and restores NV_PGRAPH_SURFACE.
+//! or 2 times, then FLIP_STALL and SET_COLOR_CLEAR_VALUE with a marker. The
+//! stall held if NV_PGRAPH_COLORCLEARVALUE never showed the marker within 50
+//! ms; whether CACHE1 still holds a method and NV_PGRAPH_STATUS are logged
+//! next to it. The stall is then released with NV_PGRAPH_INCREMENT READ_3D
+//! triggers, as pbkit does at vertical blank. The flip counters and the clear
+//! color are restored at the end.
 //!
 //! Candidates: xemu holds while READ_3D == WRITE_3D (only the case with no
 //! increment holds); a rule of "no free buffer" holds while
@@ -17,7 +18,9 @@
 //! holds; XODK rule 17 tells of the GPU drawing into the buffer on screen).
 //!
 //! Validates that:
-//! 1. PFIFO drains after every case once the read counter has moved.
+//! 1. READ_3D triggers step NV_PGRAPH_SURFACE through MODULO values, and a
+//!    direct write to it sticks. Otherwise no FLIP_STALL is sent.
+//! 2. The GPU idles and the marker arrives in every case once READ_3D moved.
 struct TestPgraphFlipStall {
   static constexpr const char* Name() { return "PGRAPH Flip Stall"; }
   static constexpr const char* Source() { return __FILE__; }
