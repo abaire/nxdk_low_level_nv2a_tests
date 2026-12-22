@@ -82,8 +82,19 @@ bool TestPfifoPusherCallWhileActive::Test() {
 }
 
 bool TestPfifoPusherSubroutineOffsetMask::Test() {
-  static constexpr uint32_t kXemuMask = 0x1FFFFFFC;
-  static constexpr uint32_t kXodkMask = 0x0FFFFFFC;
+  struct Candidate {
+    uint32_t mask;
+    const char* name;
+    bool matches;
+  };
+  Candidate candidates[] = {
+      {0x0FFFFFFC, "0x0FFFFFFC (XODK, pbkit)", true},
+      {0x1FFFFFFC, "0x1FFFFFFC (xemu nv2a_regs.h)", true},
+      {0xFFFFFFFC, "0xFFFFFFFC (hardware)", true},
+      {0xFFFFFFFF, "unmasked", true},
+  };
+  // The first pattern sets every bit but the active bit, so its readback is
+  // the mask of writable bits.
   static constexpr uint32_t kPatterns[] = {0xFFFFFFFE, 0x10000000, 0x20000000,
                                            0x40000000, 0x80000000, 0x0FFFFFFC};
 
@@ -105,18 +116,31 @@ bool TestPfifoPusherSubroutineOffsetMask::Test() {
   bool ok = true;
   for (uint32_t i = 0; i < std::size(kPatterns); ++i) {
     const uint32_t p = kPatterns[i];
+    for (auto& candidate : candidates) {
+      candidate.matches &= readback[i] == (p & candidate.mask);
+    }
     TEST_INFO_EX(TestFields("written", Hex32(p), "read", Hex32(readback[i]),
-                            "xemu_predicts", Hex32(p & kXemuMask),
-                            "xodk_predicts", Hex32(p & kXodkMask)),
-                 "DMA_SUBROUTINE: wrote %08X, read %08X (0x1FFFFFFC predicts "
-                 "%08X, 0x0FFFFFFC predicts %08X).",
-                 p, readback[i], p & kXemuMask, p & kXodkMask);
+                            "mask_0FFFFFFC_predicts", Hex32(p & 0x0FFFFFFC),
+                            "mask_1FFFFFFC_predicts", Hex32(p & 0x1FFFFFFC)),
+                 "DMA_SUBROUTINE: wrote %08X, read %08X.", p, readback[i]);
     if (readback[i] & 1) {
       TEST_FAIL("DMA_SUBROUTINE: writing %08X set the active bit (%08X).", p,
                 readback[i]);
       ok = false;
     }
   }
+
+  const char* match = "none";
+  for (const auto& candidate : candidates) {
+    if (candidate.matches) {
+      match = candidate.name;
+    }
+  }
+  TEST_INFO_EX(TestFields("writable_mask", Hex32(readback[0]), "match", match,
+                          "restored", Hex32(saved)),
+               "DMA_SUBROUTINE: writable bits (excluding bit 0) %08X, matching "
+               "candidate: %s.",
+               readback[0], match);
 
   if (!WaitForPfifoDrained(1000)) {
     TEST_FAIL("PFIFO did not drain after the register writes.");
