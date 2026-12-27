@@ -25,7 +25,6 @@ constexpr uint32_t kOneFloat = 0x3F800000;
 enum class Expect {
   kNoError,     //!< Measured on hardware.
   kLimitError,  //!< LIMIT_COLOR | LIMIT_ZETA, measured on hardware.
-  kUnmeasured,  //!< No hardware result yet; logged only.
 };
 
 struct Case {
@@ -42,9 +41,9 @@ constexpr Case kCases[] = {
     {"colour written (control)", kAllChannels, false, true, false,
      Expect::kNoError},
     {"depth test on, depth writes off", 0, true, false, false,
-     Expect::kUnmeasured},
+     Expect::kNoError},
     {"stencil test on, stencil writes off", 0, false, true, true,
-     Expect::kUnmeasured},
+     Expect::kNoError},
     {"nothing written", 0, false, true, false, Expect::kLimitError},
 };
 
@@ -62,8 +61,6 @@ bool CheckExpected(const Case& c, const PgraphRun& r) {
                   kOneFloat, r.trapped_data);
         return false;
       }
-      return true;
-    case Expect::kUnmeasured:
       return true;
   }
   return true;
@@ -130,7 +127,8 @@ bool TestPgraphWriteNothingDraw::Test() {
     TEST_INFO_EX(
         TestFields("case", c.label, "limit_color",
                    static_cast<uint32_t>(limit_color), "limit_zeta",
-                   static_cast<uint32_t>(limit_zeta), "debug7",
+                   static_cast<uint32_t>(limit_zeta), "saved_debug7",
+                   Hex32(saved_debug7), "debug7",
                    Hex32(saved_debug7 | kDebug7SurfaceWriteCheck)),
         "%s: XODK predicts LIMIT_COLOR | LIMIT_ZETA, none predicts no error; "
         "measured error %d, LIMIT_COLOR %d, LIMIT_ZETA %d, trapped at %04X "

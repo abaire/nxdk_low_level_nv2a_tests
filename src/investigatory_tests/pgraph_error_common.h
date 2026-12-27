@@ -88,8 +88,9 @@ bool CheckNoPgraphError(const char* label, const PgraphRun& r);
 //! A recovery attempt for a batch that did not drain: resets PGRAPH's index,
 //! vertex and cache state through NV_PGRAPH_DEBUG_0 (as pbkit does on a
 //! context switch), clears the error and enables FIFO access again. Returns
-//! whether PFIFO and PGRAPH then went idle. Untested on hardware; it may hang
-//! itself.
+//! whether PFIFO and PGRAPH then went idle. On hardware, after the "nothing
+//! written" hang, it does not recover PGRAPH: PFIFO finishes and the error is
+//! cleared, but PGRAPH_STATUS stays 1C004003.
 bool TryPgraphStateReset();
 
 //! Never returns. TestRunner's results screen waits for the GPU without a

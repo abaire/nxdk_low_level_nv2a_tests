@@ -26,10 +26,15 @@
 //!
 //! Validates that:
 //! 1. The control raises no error and draws its triangle.
-//! 2. "nothing written" raises LIMIT_COLOR | LIMIT_ZETA at 0x1524 with data
+//! 2. Depth test on with depth writes off, and stencil test on with stencil
+//!    writes off, raise no error and PGRAPH goes idle, although nothing is
+//!    written: an enabled depth or stencil test is enough to avoid the error.
+//! 3. "nothing written" raises LIMIT_COLOR | LIMIT_ZETA at 0x1524 with data
 //!    0x3F800000.
-//! The depth and stencil cases are logged only: they have no hardware result
-//! yet.
+//!
+//! On hardware the recovery attempt does not bring PGRAPH back: one second
+//! after it, PFIFO has finished (DMA_GET == DMA_PUT) and INTR is 0, but
+//! PGRAPH_STATUS stays 1C004003. The log survives the power cycle.
 struct TestPgraphWriteNothingDraw {
   static constexpr const char* Name() { return "PGRAPH Write Nothing Draw"; }
   static constexpr const char* Source() { return __FILE__; }
