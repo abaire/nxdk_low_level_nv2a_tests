@@ -3,6 +3,12 @@
 
 //! A draw that writes nothing, with NV_PGRAPH_DEBUG_7 bit 11 set.
 //!
+//! pbkit already sets that bit: pb_init() writes 0008CFFF to DEBUG_7, and the
+//! hardware log shows that value before the test changes it. The error is
+//! therefore not specific to this test; any pbkit program may raise it with
+//! such a draw. Restoring the saved DEBUG_7 leaves the check on, so a recovery
+//! attempt that needs it off must clear bit 11 explicitly.
+//!
 //! On an Xbox, colour mask 0 with depth and stencil tests off raises
 //! LIMIT_COLOR | LIMIT_ZETA (NSOURCE 0x30), trapped at 0x1524 (the last
 //! vertex's W) with data 0x3F800000, and PGRAPH then never goes idle, even
