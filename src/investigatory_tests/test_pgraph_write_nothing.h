@@ -6,9 +6,11 @@
 //! On an Xbox, colour mask 0 with depth and stencil tests off raises
 //! LIMIT_COLOR | LIMIT_ZETA (NSOURCE 0x30), trapped at 0x1524 (the last
 //! vertex's W) with data 0x3F800000, and PGRAPH then never goes idle, even
-//! after the error is cleared. The console needs a power cycle. This suite
-//! therefore runs on its own, and stops at the first case that does not
-//! drain:
+//! after the error is cleared. The console needs a power cycle. That case is
+//! therefore only built with INCLUDE_HARD_REBOOT_REQUIRED_TESTS (a CMake
+//! option, off by default); without it, this suite checks only the cases that
+//! drain. The suite runs on its own, and stops at the first case that does
+//! not drain:
 //!
 //! - Each case is announced in the log before it runs.
 //! - The cases run in this order: the colour-writing control, depth test on
@@ -29,8 +31,8 @@
 //! 2. Depth test on with depth writes off, and stencil test on with stencil
 //!    writes off, raise no error and PGRAPH goes idle, although nothing is
 //!    written: an enabled depth or stencil test is enough to avoid the error.
-//! 3. "nothing written" raises LIMIT_COLOR | LIMIT_ZETA at 0x1524 with data
-//!    0x3F800000.
+//! 3. With INCLUDE_HARD_REBOOT_REQUIRED_TESTS, "nothing written" raises
+//!    LIMIT_COLOR | LIMIT_ZETA at 0x1524 with data 0x3F800000.
 //!
 //! On hardware the recovery attempt does not bring PGRAPH back: one second
 //! after it, PFIFO has finished (DMA_GET == DMA_PUT) and INTR is 0, but

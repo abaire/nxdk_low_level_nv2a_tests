@@ -37,6 +37,7 @@ struct Case {
 };
 
 //! The control first and the known hang last; see the header.
+//! INCLUDE_HARD_REBOOT_REQUIRED_TESTS adds the known hang.
 constexpr Case kCases[] = {
     {"colour written (control)", kAllChannels, false, true, false,
      Expect::kNoError},
@@ -44,7 +45,9 @@ constexpr Case kCases[] = {
      Expect::kNoError},
     {"stencil test on, stencil writes off", 0, false, true, true,
      Expect::kNoError},
+#ifdef INCLUDE_HARD_REBOOT_REQUIRED_TESTS
     {"nothing written", 0, false, true, false, Expect::kLimitError},
+#endif
 };
 
 bool CheckExpected(const Case& c, const PgraphRun& r) {

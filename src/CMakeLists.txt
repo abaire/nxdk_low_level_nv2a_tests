@@ -317,7 +317,12 @@ create_test_xiso(
         test_suite.h
 )
 
-# pgraph_write_nothing_test: hangs PGRAPH on hardware, so it runs on its own.
+# pgraph_write_nothing_test: may hang PGRAPH on hardware, so it runs on its own.
+option(
+        INCLUDE_HARD_REBOOT_REQUIRED_TESTS
+        "Include test cases known to hang the hardware until a power cycle"
+        OFF
+)
 create_test_xiso(
         pgraph_write_nothing_test
         "NV2A PGRAPH write nothing test"
@@ -330,6 +335,13 @@ create_test_xiso(
         pfifo_tests/pfifo_test_common.h
         test_suite.h
 )
+if (INCLUDE_HARD_REBOOT_REQUIRED_TESTS)
+    target_compile_definitions(
+            pgraph_write_nothing_test
+            PRIVATE
+            INCLUDE_HARD_REBOOT_REQUIRED_TESTS
+    )
+endif ()
 
 # pfifo_cache1_test
 create_test_xiso(
